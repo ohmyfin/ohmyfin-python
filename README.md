@@ -260,7 +260,7 @@ An error is not a `CLEAR`: screen the name again until it has an answer.
 
 ## Trademarks
 
-Ohmyfin Limited, trade mark application no. UK00004317799. All rights reserved.
+Ohmyfin Limited, UK registered trade mark no. UK00004317799. All rights reserved.
 
 SWIFT, BIC, UETR, and related terms are trademarks owned by S.W.I.F.T. SC, headquartered at Avenue Adele 1, 1310 La Hulpe, Belgium. Ohmyfin is not affiliated with S.W.I.F.T. SC. Other product and company names mentioned herein may be trademarks of their respective owners.
 
