@@ -1,7 +1,5 @@
 # Ohmyfin Python SDK
 
-[![PyPI version](https://img.shields.io/pypi/v/ohmyfin.svg)](https://pypi.org/project/ohmyfin/)
-[![Python versions](https://img.shields.io/pypi/pyversions/ohmyfin.svg)](https://pypi.org/project/ohmyfin/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 Sanctions screening and payment checks from Python: the official SDK for the [Ohmyfin API](https://ohmyfin.ai/sanctions-screening).
