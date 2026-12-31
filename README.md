@@ -18,7 +18,7 @@ Screen a person or a company against sanctions and politically exposed person (P
 ## Installation
 
 ```bash
-pip install ohmyfin
+pip install git+https://github.com/ohmyfin/ohmyfin-python
 ```
 
 ## Quick Start
