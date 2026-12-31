@@ -1,14 +1,15 @@
 """
 Ohmyfin Python SDK Client
 
-Official SDK for Ohmyfin API - SWIFT transaction tracking and validation.
-Get your API key at https://ohmyfin.ai
+Official SDK for Ohmyfin API - sanctions screening, payment checks and tracking.
+Get your API key at https://ohmyfin.ai/profile/api
 
 Ohmyfin is previously known as TrackMySwift.
 """
 
 import json
-from typing import Any, Dict, Optional
+from http.client import HTTPException
+from typing import Any, Dict, List, Optional
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
@@ -27,10 +28,10 @@ class Ohmyfin:
     """
     Ohmyfin API Client
 
-    Official Python SDK for Ohmyfin API - SWIFT transaction tracking,
-    validation, and correspondent banking data.
+    Official Python SDK for Ohmyfin API - sanctions screening,
+    payment checks, tracking and correspondent banking data.
 
-    Get your API key at https://ohmyfin.ai
+    Get your API key at https://ohmyfin.ai/profile/api
 
     Example:
         >>> client = Ohmyfin(api_key='your-api-key')
@@ -58,7 +59,7 @@ class Ohmyfin:
         Initialize Ohmyfin client.
 
         Args:
-            api_key: Your Ohmyfin API key (get one at https://ohmyfin.ai)
+            api_key: Your Ohmyfin API key (get one at https://ohmyfin.ai/profile/api)
             base_url: API base URL (default: https://ohmyfin.ai)
             timeout: Request timeout in seconds (default: 30)
 
@@ -66,7 +67,7 @@ class Ohmyfin:
             ValueError: If api_key is not provided
         """
         if not api_key:
-            raise ValueError("API key is required. Get your API key at https://ohmyfin.ai")
+            raise ValueError("API key is required. Get your API key at https://ohmyfin.ai/profile/api")
 
         self.api_key = api_key
         self.base_url = base_url.rstrip('/')
@@ -80,7 +81,7 @@ class Ohmyfin:
             "KEY": self.api_key,
             "Content-Type": "application/json",
             "Accept": "application/json",
-            "User-Agent": "ohmyfin-python/1.0.0"
+            "User-Agent": "ohmyfin-python/1.1.0"
         }
 
         body = json.dumps(data).encode('utf-8') if data else None
@@ -93,13 +94,87 @@ class Ohmyfin:
         except HTTPError as e:
             try:
                 error_body = json.loads(e.read().decode('utf-8'))
+                errors = error_body.get('errors')
+                # A wrong argument is answered in `errors`, by argument: {'threshold': ['...']}
+                words = sum(errors.values(), []) if isinstance(errors, dict) else [errors or '']
                 raise OhmyfinError(
-                    error_body.get('message', 'API request failed'),
+                    error_body.get('message') or error_body.get('error') or ' '.join(words) or 'API request failed',
                     e.code,
-                    error_body.get('errors')
+                    errors
                 )
             except json.JSONDecodeError:
                 raise OhmyfinError(f"API request failed with status {e.code}", e.code)
+
+    def screen(
+        self,
+        name: str,
+        threshold: Optional[float] = None,
+        max_results: Optional[int] = None,
+        include_lists: Optional[List[str]] = None,
+        exclude_lists: Optional[List[str]] = None,
+        entity_type: Optional[str] = None,
+        date_of_birth: Optional[str] = None,
+        nationality: Optional[str] = None,
+        address: Optional[str] = None,
+        identifiers: Optional[List[str]] = None
+    ) -> Dict[str, Any]:
+        """
+        Screen a name against sanctions, watchlist and PEP lists.
+
+        Args:
+            name: The person or company to screen
+            threshold: How close a name must be, 0.6 to 0.95 (default: 0.8)
+            max_results: How many matches to return, 1 to 100 (default: 50)
+            include_lists: Search only these lists, e.g. ['OFAC: SDN']
+            exclude_lists: Leave these lists out (use one of the two)
+            entity_type: 'person', 'organization' (a company), 'vessel' or 'aircraft'
+            date_of_birth: Date of birth (YYYY-MM-DD)
+            nationality: Country in English, e.g. 'Germany'
+            address: Address in one line, e.g. 'Dubai, United Arab Emirates'
+            identifiers: Company, passport or tax numbers
+
+        Returns:
+            Dict containing the answer and its record:
+                - recommended_action: 'BLOCK', 'REVIEW', 'MONITOR', 'INFORM' or 'CLEAR'
+                - total_matches, matches: The listed parties found
+                - lists_searched, lists_as_of: The lists, and how current they were
+                - screened_at, report_id, report_hash: The record to keep
+
+        Raises:
+            ValueError: If name is missing
+            OhmyfinError: If there is no answer: the call was refused, did not finish or did not connect
+
+        Example:
+            >>> result = client.screen('Example Trading FZE')
+            >>> print(result['recommended_action'], result['report_id'])
+        """
+        if not name:
+            raise ValueError("name is required")
+
+        data = {"name": name}
+        if threshold is not None:
+            data["threshold"] = threshold
+        if max_results is not None:
+            data["max_results"] = max_results
+        if include_lists:
+            data["include_lists"] = include_lists
+        if exclude_lists:
+            data["exclude_lists"] = exclude_lists
+        if entity_type:
+            data["entity_type"] = entity_type
+        if date_of_birth:
+            data["date_of_birth"] = date_of_birth
+        if nationality:
+            data["nationality"] = nationality
+        if address:
+            data["address"] = address
+        if identifiers:
+            data["identifiers"] = identifiers
+
+        try:
+            return self._request("POST", "/api/v5/sanctions/screen", data)
+        except (OSError, HTTPException, ValueError) as e:
+            raise OhmyfinError(f"Request failed: {e}", 0) from e
 
     def track(
         self,

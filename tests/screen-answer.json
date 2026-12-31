@@ -1,0 +1,65 @@
+{
+  "success": true,
+  "query": "Example Trading FZE",
+  "threshold": 0.8,
+  "matches": [
+    {
+      "entity_id": "test-entity-001",
+      "name": "EXAMPLE TRADING FZE",
+      "list_source": "OFAC: SDN",
+      "list_name": "OFAC: SDN",
+      "severity": "high",
+      "action": "BLOCK",
+      "action_label": "Sanctions designation - transaction must be blocked or frozen",
+      "match_score": 0.95,
+      "match_type": "exact_name",
+      "entity_type": "organization",
+      "aliases": [
+        "EXAMPLE TRADING"
+      ],
+      "programs": [
+        "SDGT"
+      ],
+      "addresses": [
+        {
+          "city": "Example City",
+          "country": "AE"
+        }
+      ],
+      "identifiers": [],
+      "dates_of_birth": [],
+      "places_of_birth": [],
+      "nationalities": [],
+      "remarks": null,
+      "sanctions_types": [
+        "asset_freeze"
+      ],
+      "legal_authorities": [
+        "Executive Order 13224"
+      ],
+      "list_last_update": "2026-12-18T14:05:00+00:00"
+    }
+  ],
+  "total_matches": 1,
+  "recommended_action": "BLOCK",
+  "search_time_ms": 45,
+  "report_id": "SCR-00000123",
+  "report_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "screened_at": "2026-12-30T12:34:56+00:00",
+  "lists_searched": {
+    "count": 330,
+    "total_available": 330,
+    "full_coverage": true
+  },
+  "lists_as_of": {
+    "searched": 330,
+    "oldest_update": "2026-02-07T00:00:00+00:00",
+    "newest_update": "2026-12-30T04:10:00+00:00",
+    "full_table": "https://ohmyfin.ai/api/v5/sanctions/lists"
+  },
+  "limits": {
+    "daily": 100,
+    "monthly": -1,
+    "annual": -1
+  }
+}
